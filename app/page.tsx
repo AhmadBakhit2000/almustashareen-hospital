@@ -1,69 +1,334 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
+import {
+  Phone,
+  MapPin,
+  Clock,
+  Calendar,
+  Stethoscope,
+  ShieldCheck,
+  Activity,
+  BedDouble,
+  Globe,
+  UserCheck,
+} from "lucide-react";
+import { content, HOSPITAL_INFO } from "./data";
 
 export default function Home() {
+  const [lang, setLang] = useState<"ar" | "en">("ar");
+  const t = content[lang];
+
+  const [patientName, setPatientName] = useState("");
+  const [patientPhone, setPatientPhone] = useState("");
+  const [selectedDeptIndex, setSelectedDeptIndex] = useState(0);
+  const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+
+  const handleWhatsAppBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    const deptName = t.departmentsSection.list[selectedDeptIndex].title;
+    const dayName = t.booking.days[selectedDayIndex];
+    const message =
+      lang === "ar"
+        ? `السلام عليكم مستشفى الاستشاريين بالدويم، أرغب في حجز موعد:\n- الاسم: ${patientName}\n- الهاتف: ${patientPhone}\n- العيادة: ${deptName}\n- اليوم: ${dayName}`
+        : `Hello Consultants Specialist Hospital, booking request:\n- Name: ${patientName}\n- Phone: ${patientPhone}\n- Clinic: ${deptName}\n- Day: ${dayName}`;
+    window.open(
+      `https://wa.me{HOSPITAL_INFO.whatsapp}?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+  };
+
+  const handleSelectDoctor = (index: number) => {
+    setSelectedDeptIndex(index);
+    document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <div dir={t.dir} className="min-h-screen flex flex-col pb-16 md:pb-0">
+      {/* الشريط العلوي */}
+      <header className="bg-white shadow-sm sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
             <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+              src="/logo.png"
+              alt="Logo"
+              width={48}
+              height={48}
+              className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 p-1 shrink-0"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div>
+              <h1 className="font-bold text-base md:text-lg text-(--primary-dark) leading-tight">
+                {t.hospitalName}
+              </h1>
+              <p className="text-xs text-slate-500">{t.subTitle}</p>
+            </div>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <a href="#departments" className="hover:text-(--primary) transition">
+              {t.nav.departments}
+            </a>
+            <a href="#booking" className="hover:text-(--primary) transition">
+              {t.nav.booking}
+            </a>
+            <a href="#contact" className="hover:text-(--primary) transition">
+              {t.nav.contact}
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+              className="border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs md:text-sm font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"
+            >
+              <Globe className="w-4 h-4 text-(--primary)" />
+              <span>{lang === "ar" ? "EN" : "عربي"}</span>
+            </button>
+            <a
+              href={`tel:${HOSPITAL_INFO.emergencyPhone}`}
+              className="bg-red-600 hover:bg-red-700 text-white text-xs md:text-sm font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-sm"
+            >
+              <Phone className="w-4 h-4" />
+              <span className="hidden sm:inline">{t.nav.emergency}</span>
+            </a>
+          </div>
         </div>
-      </main>
+      </header>
+
+      {/* القسم الرئيسي */}
+      <section className="bg-linear-to-b from-sky-50 to-white py-12 md:py-16 px-4">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+          <div className="space-y-6 text-center md:text-start">
+            <span className="inline-block bg-white border border-sky-100 text-(--primary) text-xs md:text-sm font-bold px-4 py-1.5 rounded-full shadow-xs">
+              {t.hero.badge}
+            </span>
+            <h2 className="text-3xl md:text-5xl font-extrabold text-(--primary-dark) leading-snug">
+              {t.hero.title}
+            </h2>
+            <p className="text-slate-600 text-base md:text-lg leading-relaxed">
+              {t.hero.desc}
+            </p>
+            <div className="flex flex-wrap justify-center md:justify-start gap-4 pt-2">
+              <a
+                href="#booking"
+                className="bg-(--primary) hover:bg-(--primary-dark) text-white font-bold px-8 py-3.5 rounded-xl shadow-md transition"
+              >
+                {t.hero.ctaPrimary}
+              </a>
+              <a
+                href="#departments"
+                className="bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-bold px-8 py-3.5 rounded-xl transition"
+              >
+                {t.hero.ctaSecondary}
+              </a>
+            </div>
+          </div>
+
+          <div className="relative">
+            <Image
+              src="/hospital1.png"
+              alt="مبنى مستشفى الاستشاريين التخصصي بالدويم"
+              width={800}
+              height={600}
+              priority
+              className="w-full h-72 md:h-96 object-cover rounded-2xl shadow-lg border-4 border-white"
+            />
+          </div>
+        </div>
+      </section>
+      {/* شريط المميزات */}
+      <section className="max-w-6xl mx-auto px-4 -mt-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+          {[Clock, Stethoscope, Activity, BedDouble].map((Icon, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Icon className="w-8 h-8 text-(--primary) shrink-0" />
+              <div>
+                <p className="font-bold text-slate-900 text-sm md:text-base">
+                  {t.features[i].title}
+                </p>
+                <p className="text-xs text-slate-500">{t.features[i].sub}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* العيادات والاستشاريون */}
+      <section id="departments" className="max-w-6xl mx-auto px-4 py-16">
+        <div className="text-center mb-10">
+          <h3 className="text-2xl md:text-3xl font-bold text-(--primary-dark)">
+            {t.departmentsSection.title}
+          </h3>
+          <p className="text-slate-500 mt-2">{t.departmentsSection.subtitle}</p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6">
+          {t.departmentsSection.list.map((dept, index) => (
+            <div
+              key={index}
+              className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+            >
+              <div>
+                <h4 className="font-bold text-lg text-(--primary) mb-2">
+                  {dept.title}
+                </h4>
+                <p className="text-slate-600 text-sm leading-relaxed mb-4">
+                  {dept.desc}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <UserCheck className="w-5 h-5 text-(--secondary) shrink-0" />
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">{dept.doctor}</p>
+                    <p className="text-xs text-slate-500">{dept.role}</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectDoctor(index)}
+                  className="bg-sky-50 hover:bg-(--primary) text-(--primary) hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0"
+                >
+                  {lang === "ar" ? "احجز" : "Book"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* قسم الحجز الذكي */}
+      <section id="booking" className="bg-slate-100 py-16 px-4">
+        <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden grid md:grid-cols-5">
+          <div className="md:col-span-2 bg-(--primary-dark) text-white p-8 flex flex-col justify-between">
+            <div>
+              <h3 className="text-2xl font-bold mb-3">{t.booking.sideTitle}</h3>
+              <p className="text-white/90 text-sm leading-relaxed">
+                {t.booking.sideDesc}
+              </p>
+            </div>
+            <div className="space-y-3 mt-8 text-sm">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 shrink-0" />
+                <span>{t.booking.location}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 shrink-0" />
+                <span dir="ltr">
+                  {HOSPITAL_INFO.emergencyPhone} / {HOSPITAL_INFO.secondaryPhone}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>{t.booking.motto}</span>
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleWhatsAppBooking} className="md:col-span-3 p-8 space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1">
+                {t.booking.nameLabel}
+              </label>
+              <input
+                type="text"
+                required
+                value={patientName}
+                onChange={(e) => setPatientName(e.target.value)}
+                placeholder={t.booking.namePlaceholder}
+                className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1">
+                {t.booking.phoneLabel}
+              </label>
+              <input
+                type="tel"
+                required
+                value={patientPhone}
+                onChange={(e) => setPatientPhone(e.target.value)}
+                placeholder="09xxxxxxxx"
+                className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">
+                  {t.booking.deptLabel}
+                </label>
+                <select
+                  value={selectedDeptIndex}
+                  onChange={(e) => setSelectedDeptIndex(Number(e.target.value))}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white"
+                >
+                  {t.departmentsSection.list.map((d, i) => (
+                    <option key={i} value={i}>
+                      {d.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">
+                  {t.booking.dayLabel}
+                </label>
+                <select
+                  value={selectedDayIndex}
+                  onChange={(e) => setSelectedDayIndex(Number(e.target.value))}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white"
+                >
+                  {t.booking.days.map((d, i) => (
+                    <option key={i} value={i}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-(--secondary) hover:opacity-90 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Calendar className="w-5 h-5" />
+              <span>{t.booking.submitBtn}</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* التذييل */}
+      <footer
+        id="contact"
+        className="bg-(--primary-dark) text-white/80 text-center py-8 px-4 text-sm mt-auto"
+      >
+        <p>© 2026 {t.footer}</p>
+      </footer>
+
+      {/* شريط الطوارئ للهواتف */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-2.5 grid grid-cols-2 gap-2 z-50">
+        <a
+          href={`tel:${HOSPITAL_INFO.emergencyPhone}`}
+          className="bg-red-600 text-white font-bold text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5"
+        >
+          <Phone className="w-4 h-4" />
+          <span>{t.mobileBar.emergency}</span>
+        </a>
+        <a
+          href="#booking"
+          className="bg-(--primary) text-white font-bold text-sm py-2.5 rounded-lg flex items-center justify-center gap-1.5"
+        >
+          <Calendar className="w-4 h-4" />
+          <span>{t.mobileBar.book}</span>
+        </a>
+      </div>
     </div>
   );
 }
