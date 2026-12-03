@@ -34,8 +34,7 @@ export default function Home() {
         ? `السلام عليكم مستشفى الاستشاريين بالدويم، أرغب في حجز موعد:\n- الاسم: ${patientName}\n- الهاتف: ${patientPhone}\n- العيادة: ${deptName}\n- اليوم: ${dayName}`
         : `Hello Consultants Specialist Hospital, booking request:\n- Name: ${patientName}\n- Phone: ${patientPhone}\n- Clinic: ${deptName}\n- Day: ${dayName}`;
     window.open(
-      `https://wa.me{HOSPITAL_INFO.whatsapp}?text=${encodeURIComponent(message)}`,
-      "_blank"
+      `https://wa.me{HOSPITAL_INFO.whatsapp}?text=${encodeURIComponent(message)}`
     );
   };
 
