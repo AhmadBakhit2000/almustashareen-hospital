@@ -62,18 +62,20 @@ export default function Home() {
       return;
     }
 
-    const cleanPhone = patientPhone.trim();
-    if (!/^\d{9}$/.test(cleanPhone)) {
+    const rawPhone = patientPhone.trim();
+    if (!/^(0\d{9}|\d{9})$/.test(rawPhone)) {
       setErrorMsg(
         lang === "ar"
-          ? "يرجى إدخال 9 أرقام صحيحة بعد كود الدولة (مثال: 912345678)."
-          : "Please enter a valid 9-digit phone number after +249 (e.g. 912345678)."
+          ? "يرجى إدخال رقم هاتف صحيح مكون من 10 أرقام (مثال: 0912345678)."
+          : "Please enter a valid 10-digit phone number (e.g. 0912345678)."
       );
       return;
     }
 
+    const phoneWithoutZero = rawPhone.replace(/^0+/, "");
+    const fullPhone = `+249${phoneWithoutZero}`;
     const refCode = `${Date.now().toString().slice(-4)}${Math.floor(Math.random() * 10)}`;
-    const fullPhone = `+249${cleanPhone}`;
+
     const deptName = t.departmentsSection.list[selectedDeptIndex].title;
     const chosenDateText = datesList[dayOffset] || "";
     const shiftText =
@@ -118,16 +120,14 @@ export default function Home() {
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-  <Image
-  src="/logo.png"
-  alt="Logo"
-  width={48}
-  height={48}
-  priority
-  className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 p-1 shrink-0"
-/>
-
-
+            <Image
+              src="/logo.png"
+              alt="Logo"
+              width={48}
+              height={48}
+              priority
+              className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 p-1 shrink-0"
+            />
             <div>
               <h1 className="font-bold text-base md:text-lg text-(--primary-dark) leading-tight">
                 {t.hospitalName}
@@ -296,7 +296,11 @@ export default function Home() {
             </div>
           </div>
 
-          <form onSubmit={handleWhatsAppBooking} className="md:col-span-3 p-8 space-y-4">
+          <form
+            suppressHydrationWarning
+            onSubmit={handleWhatsAppBooking}
+            className="md:col-span-3 p-8 space-y-4"
+          >
             {errorMsg && (
               <p className="text-red-600 bg-red-50 border border-red-200 text-xs font-bold p-3 rounded-lg">
                 {errorMsg}
@@ -360,12 +364,16 @@ export default function Home() {
                 required
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
-                placeholder={lang === "ar" ? "أدخل اسم المريض ثلاثياً" : "Enter patient full name"}
+                placeholder={
+                  lang === "ar"
+                    ? "أدخل اسم المريض ثلاثياً"
+                    : "Enter patient full name"
+                }
                 className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm"
               />
             </div>
 
-                        <div>
+            <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">
                 {t.booking.phoneLabel}
               </label>
@@ -382,17 +390,17 @@ export default function Home() {
                   maxLength={10}
                   value={patientPhone}
                   onChange={(e) =>
-                    setPatientPhone(
-                      e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9)
-                    )
+                    setPatientPhone(e.target.value.replace(/\D/g, ""))
                   }
                   placeholder={
                     lang === "ar"
-                      ? "أدخل رقمك (9 أرقام)"
-                      : "Enter 9-digit number"
+                      ? "أدخل رقمك كاملاً (مثال: 0912345678)"
+                      : "Enter full number (e.g. 0912345678)"
                   }
                   className={`w-full px-3.5 py-2.5 text-sm focus:outline-none ${
-                    lang === "ar" ? "placeholder:text-right" : "placeholder:text-left"
+                    lang === "ar"
+                      ? "placeholder:text-right"
+                      : "placeholder:text-left"
                   }`}
                 />
               </div>
@@ -425,11 +433,17 @@ export default function Home() {
                   onChange={(e) => setDayOffset(Number(e.target.value))}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white"
                 >
-                  {datesList.map((dateText, index) => (
-                    <option key={index} value={index}>
-                      {dateText}
+                  {datesList.length === 0 ? (
+                    <option value={0}>
+                      {lang === "ar" ? "جاري تحميل التواريخ..." : "Loading..."}
                     </option>
-                  ))}
+                  ) : (
+                    datesList.map((dateText, index) => (
+                      <option key={index} value={index}>
+                        {dateText}
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
 
@@ -439,7 +453,9 @@ export default function Home() {
                 </label>
                 <select
                   value={shift}
-                  onChange={(e) => setShift(e.target.value as "morning" | "evening")}
+                  onChange={(e) =>
+                    setShift(e.target.value as "morning" | "evening")
+                  }
                   className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white"
                 >
                   <option value="morning">
