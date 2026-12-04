@@ -118,13 +118,16 @@ export default function Home() {
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <Image
-              src="/logo.png"
-              alt="Logo"
-              width={48}
-              height={48}
-              className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 p-1 shrink-0"
-            />
+  <Image
+  src="/logo.png"
+  alt="Logo"
+  width={48}
+  height={48}
+  priority
+  className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100 p-1 shrink-0"
+/>
+
+
             <div>
               <h1 className="font-bold text-base md:text-lg text-(--primary-dark) leading-tight">
                 {t.hospitalName}
@@ -362,7 +365,7 @@ export default function Home() {
               />
             </div>
 
-            <div>
+                        <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">
                 {t.booking.phoneLabel}
               </label>
@@ -376,10 +379,18 @@ export default function Home() {
                 <input
                   type="tel"
                   required
-                  maxLength={9}
+                  maxLength={10}
                   value={patientPhone}
-                  onChange={(e) => setPatientPhone(e.target.value.replace(/\D/g, ""))}
-                  placeholder={lang === "ar" ? "أدخل رقمك (9 أرقام)" : "Enter 9-digit number"}
+                  onChange={(e) =>
+                    setPatientPhone(
+                      e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9)
+                    )
+                  }
+                  placeholder={
+                    lang === "ar"
+                      ? "أدخل رقمك (9 أرقام)"
+                      : "Enter 9-digit number"
+                  }
                   className={`w-full px-3.5 py-2.5 text-sm focus:outline-none ${
                     lang === "ar" ? "placeholder:text-right" : "placeholder:text-left"
                   }`}
