@@ -20,7 +20,8 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.dir = t.dir;
     document.documentElement.lang = lang;
-  }, [lang, t.dir]);
+    document.title = t.hospitalName;
+  }, [lang, t.dir, t.hospitalName]);
 
   const handleSelectDoctor = (index: number) => {
     if (index === t.departmentsSection.list.length - 1) {

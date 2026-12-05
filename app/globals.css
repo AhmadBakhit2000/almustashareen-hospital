@@ -1,7 +1,17 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #0077B6;
+  --color-primary-dark: #0A3D62;
+  --color-secondary: #10B981;
+}
+
 :root {
   --primary: #0077B6;      /* الأزرق الملكي المشرق - لون واجهة مبنى المستشفى */
   --primary-dark: #0A3D62; /* الكحلي الطبي الداكن - لون الشعار الرئيسي */
   --secondary: #10B981;    /* الأخضر الطبي - لون رمز الثعبان الطبي في الشعار */
+}
+
+html {
+  scroll-behavior: smooth;
 }
