@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { MapPin, Phone, ShieldCheck, CheckCircle2, ExternalLink, Calendar } from "lucide-react";
+import { MapPin, Phone, ShieldCheck, Clock, ExternalLink, Calendar } from "lucide-react";
 import { content, HOSPITAL_INFO } from "../data";
 
 type Lang = "ar" | "en";
@@ -15,7 +15,6 @@ interface BookingSectionProps {
   setSelectedDeptIndex: (idx: number) => void;
 }
 
-// دالة للحصول على الوقت والتاريخ الحالي بتوقيت السودان الثابت
 function getSudanNow(): Date {
   const nowStr = new Date().toLocaleString("en-US", { timeZone: "Africa/Khartoum" });
   return new Date(nowStr);
@@ -46,9 +45,7 @@ export default function BookingSection({
       const sudanNow = getSudanNow();
       const currentHour = sudanNow.getHours();
 
-      // الفترة الصباحية تنتهي الساعة 1 ظهراً (13:00)
       const morningOver = currentHour >= 13;
-      // الفترة المسائية تنتهي الساعة 8 مساءً (20:00) - بعدها نبدأ الحجز من الغد
       const eveningOver = currentHour >= 20;
 
       const allowedDays: number[] = currentClinic.workDays || [];
@@ -133,20 +130,29 @@ export default function BookingSection({
 
     const message =
       lang === "ar"
-        ? `السلام عليكم مستشفى الاستشاريين بالدويم، أرغب في حجز موعد:\n- رقم الحجز: #${refCode}\n- نوع الحجز: ${visitTypeText}\n- الاسم: ${patientName.trim()}\n- الهاتف: ${fullPhone}\n- العيادة: ${currentClinic.title} (${currentClinic.doctor})\n- التاريخ: ${chosenDateText}\n- الفترة: ${shiftText}`
-        : `Hello Consultants Specialist Hospital, booking request:\n- Booking Ref: #${refCode}\n- Visit Type: ${visitTypeText}\n- Name: ${patientName.trim()}\n- Phone: ${fullPhone}\n- Clinic: ${currentClinic.title} (${currentClinic.doctor})\n- Date: ${chosenDateText}\n- Shift: ${shiftText}`;
+        ? `السلام عليكم مستشفى الاستشاريين بالدويم، أرغب في حجز موعد:\n- رقم الطلب المبدئي: #${refCode}\n- نوع الحجز: ${visitTypeText}\n- الاسم: ${patientName.trim()}\n- الهاتف: ${fullPhone}\n- العيادة: ${currentClinic.title} (${currentClinic.doctor})\n- التاريخ: ${chosenDateText}\n- الفترة: ${shiftText}`
+        : `Hello Consultants Specialist Hospital, booking request:\n- Draft Ref: #${refCode}\n- Visit Type: ${visitTypeText}\n- Name: ${patientName.trim()}\n- Phone: ${fullPhone}\n- Clinic: ${currentClinic.title} (${currentClinic.doctor})\n- Date: ${chosenDateText}\n- Shift: ${shiftText}`;
 
-const whatsappUrl = `https://wa.me{HOSPITAL_INFO.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
-
+    const cleanPhone = HOSPITAL_INFO.whatsapp.replace(/\D/g, "");
+    const url = new URL("https://whatsapp.com");
+    url.searchParams.set("phone", cleanPhone);
+    url.searchParams.set("text", message);
+    const whatsappUrl = url.toString();
 
     setLastWhatsappUrl(whatsappUrl);
     setBookingRef(refCode);
+
+    // تفريغ الحقول بعد الإرسال
+    setPatientName("");
+    setPatientPhone("");
+    setVisitType("new");
+
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
   return (
     <section id="booking" className="bg-slate-100 py-16 px-4">
       <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden grid md:grid-cols-5">
-        <div className="md:col-span-2 bg-(--primary-dark)] text-white p-8 flex flex-col justify-between">
+        <div className="md:col-span-2 bg-(--primary-dark) text-white p-8 flex flex-col justify-between">
           <div>
             <h3 className="text-2xl font-bold mb-3">{t.booking.sideTitle}</h3>
             <p className="text-white/90 text-sm leading-relaxed">{t.booking.sideDesc}</p>
@@ -177,27 +183,27 @@ const whatsappUrl = `https://wa.me{HOSPITAL_INFO.whatsapp.replace(/\D/g, "")}?te
           )}
 
           {bookingRef && (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3.5 rounded-xl flex items-start gap-2.5 text-xs">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="bg-amber-50 border border-amber-300 text-amber-900 p-3.5 rounded-xl flex items-start gap-2.5 text-xs">
+              <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-bold text-sm">
                   {lang === "ar"
-                    ? `تم تجهيز طلب الحجز بنجاح (#${bookingRef})`
-                    : `Booking Request Prepared (#${bookingRef})`}
+                    ? `رقم الطلب المبدئي: #${bookingRef} (في انتظار الإرسال)`
+                    : `Draft Request: #${bookingRef} (Pending Send)`}
                 </p>
-                <p className="text-emerald-700">
+                <p className="text-amber-800 leading-relaxed">
                   {lang === "ar"
-                    ? "يرجى إتمام إرسال الرسالة داخل تطبيق واتساب لتأكيد حجزك نهائياً."
-                    : "Please send the pre-filled message in WhatsApp to confirm your booking."}
+                    ? "لا يُعتمد هذا الحجز إلا بعد الضغط على زر (إرسال) داخل تطبيق واتساب."
+                    : "This booking is not confirmed until you send the message in WhatsApp."}
                 </p>
                 {lastWhatsappUrl && (
                   <a
                     href={lastWhatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-bold underline text-emerald-900 pt-1"
+                    className="inline-flex items-center gap-1 font-bold underline text-amber-950 pt-1"
                   >
-                    <span>{lang === "ar" ? "فتح واتساب مرة أخرى" : "Open WhatsApp again"}</span>
+                    <span>{lang === "ar" ? "الانتقال إلى واتساب لإرسال الرسالة" : "Go to WhatsApp to send"}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
