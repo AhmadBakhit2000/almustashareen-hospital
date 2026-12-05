@@ -6,7 +6,7 @@ import Header from "./components/Header";
 import HeroSection from "./components/HeroSection";
 import DepartmentsSection from "./components/DepartmentsSection";
 import BookingSection from "./components/BookingSection";
-import FooterAndMobileBar from "./components/.FooterAndMobileBar";
+import FooterAndMobileBar from "./components/FooterAndMobileBar";
 
 type Lang = "ar" | "en";
 
