@@ -58,7 +58,7 @@ export default function Home() {
         />
       </main>
 
-      <FooterAndMobileBar t={t} />
+      <FooterAndMobileBar t={t} lang={lang} />
     </div>
   );
 }

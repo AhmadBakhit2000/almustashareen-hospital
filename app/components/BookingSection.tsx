@@ -1,7 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { MapPin, Phone, ShieldCheck, Clock, ExternalLink, Calendar } from "lucide-react";
+import { useState, useMemo } from "react";
+import {
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Clock,
+  ExternalLink,
+  Calendar,
+  Copy,
+  Check,
+} from "lucide-react";
 import { content, HOSPITAL_INFO } from "../data";
 
 type Lang = "ar" | "en";
@@ -16,7 +25,9 @@ interface BookingSectionProps {
 }
 
 function getSudanNow(): Date {
-  const nowStr = new Date().toLocaleString("en-US", { timeZone: "Africa/Khartoum" });
+  const nowStr = new Date().toLocaleString("en-US", {
+    timeZone: "Africa/Khartoum",
+  });
   return new Date(nowStr);
 }
 
@@ -35,61 +46,95 @@ export default function BookingSection({
   const [errorMsg, setErrorMsg] = useState("");
   const [bookingRef, setBookingRef] = useState("");
   const [lastWhatsappUrl, setLastWhatsappUrl] = useState("");
-  const [availableDates, setAvailableDates] = useState<{ label: string; isToday: boolean }[]>([]);
-  const [isMorningPassed, setIsMorningPassed] = useState(false);
+  const [lastMessageText, setLastMessageText] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  const currentClinic = bookableClinics[selectedDeptIndex] || bookableClinics[0];
+  const currentClinic =
+    bookableClinics[selectedDeptIndex] || bookableClinics[0];
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const sudanNow = getSudanNow();
-      const currentHour = sudanNow.getHours();
+  const { availableDates, isMorningPassed } = useMemo(() => {
+    const sudanNow = getSudanNow();
+    const currentHour = sudanNow.getHours();
 
-      const morningOver = currentHour >= 13;
-      const eveningOver = currentHour >= 20;
+    const morningOver = currentHour >= 13;
+    const eveningOver = currentHour >= 20;
 
-      const allowedDays: number[] = currentClinic.workDays || [];
-      const generated: { label: string; isToday: boolean }[] = [];
-      const startOffset = eveningOver ? 1 : 0;
+    const allowedDays: number[] = currentClinic.workDays || [];
+    const generated: { label: string; isToday: boolean }[] = [];
+    const startOffset = eveningOver ? 1 : 0;
 
-      for (let offset = startOffset; offset < 14 && generated.length < 5; offset++) {
-        const d = new Date(sudanNow);
-        d.setDate(d.getDate() + offset);
-        if (allowedDays.includes(d.getDay())) {
-          generated.push({
-            label: d.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            }),
-            isToday: offset === 0,
-          });
+    for (
+      let offset = startOffset;
+      offset < 14 && generated.length < 5;
+      offset++
+    ) {
+      const d = new Date(sudanNow);
+      d.setDate(d.getDate() + offset);
+      if (allowedDays.includes(d.getDay())) {
+        const isToday = offset === 0;
+        const formatted = d.toLocaleDateString(
+          lang === "ar" ? "ar-EG" : "en-US",
+          {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          }
+        );
+
+        let label = formatted;
+        if (isToday) {
+          label =
+            lang === "ar" ? `اليوم (${formatted})` : `Today (${formatted})`;
+        } else if (offset === 1) {
+          label =
+            lang === "ar" ? `غداً (${formatted})` : `Tomorrow (${formatted})`;
         }
+
+        generated.push({
+          label,
+          isToday,
+        });
       }
+    }
 
-      setAvailableDates(generated);
-      setIsMorningPassed(morningOver);
-      setSelectedDateIndex(0);
-
-      if (generated[0]?.isToday && morningOver) {
-        setShift("evening");
-      } else {
-        setShift("morning");
-      }
-    }, 0);
-
-    return () => clearTimeout(timer);
+    return {
+      availableDates: generated,
+      isMorningPassed: morningOver,
+    };
   }, [lang, currentClinic.workDays]);
 
-  const safeDateIndex = selectedDateIndex < availableDates.length ? selectedDateIndex : 0;
+  const safeDateIndex =
+    selectedDateIndex < availableDates.length ? selectedDateIndex : 0;
   const isSelectedDateToday = availableDates[safeDateIndex]?.isToday ?? false;
-  const effectiveShift = isSelectedDateToday && isMorningPassed ? "evening" : shift;
+  const effectiveShift =
+    isSelectedDateToday && isMorningPassed ? "evening" : shift;
+
+  const handlePhoneChange = (rawVal: string) => {
+    let digits = rawVal.replace(/\D/g, "");
+    if (digits.startsWith("249")) {
+      digits = digits.slice(3);
+    }
+    setPatientPhone(digits.slice(0, 10));
+    if (errorMsg) setErrorMsg("");
+  };
+
+  const handleCopyMessage = async () => {
+    if (!lastMessageText) return;
+    try {
+      await navigator.clipboard.writeText(lastMessageText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const handleWhatsAppBooking = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
 
-    if (patientName.trim().split(/\s+/).length < 3) {
+    const trimmedName = patientName.trim().replace(/\s+/g, " ");
+    if (trimmedName.split(" ").length < 3) {
       setErrorMsg(
         lang === "ar"
           ? "يرجى إدخال اسم المريض ثلاثياً على الأقل."
@@ -103,13 +148,15 @@ export default function BookingSection({
       setErrorMsg(
         lang === "ar"
           ? "يرجى إدخال رقم هاتف سوداني صحيح (مثال: 0912345678)."
-          : "Please enter a valid Sudanese phone number."
+          : "Please enter a valid Sudanese phone number (e.g. 0912345678)."
       );
       return;
     }
 
     const fullPhone = `+249${rawPhone.replace(/^0+/, "")}`;
-    const refCode = `${Date.now().toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`;
+    const refCode = `${Date.now().toString().slice(-4)}${Math.floor(
+      10 + Math.random() * 90
+    )}`;
     const chosenDateText = availableDates[safeDateIndex]?.label || "";
     const shiftText =
       lang === "ar"
@@ -130,19 +177,18 @@ export default function BookingSection({
 
     const message =
       lang === "ar"
-        ? `السلام عليكم مستشفى الاستشاريين بالدويم، أرغب في حجز موعد:\n- رقم الطلب المبدئي: #${refCode}\n- نوع الحجز: ${visitTypeText}\n- الاسم: ${patientName.trim()}\n- الهاتف: ${fullPhone}\n- العيادة: ${currentClinic.title} (${currentClinic.doctor})\n- التاريخ: ${chosenDateText}\n- الفترة: ${shiftText}`
-        : `Hello Consultants Specialist Hospital, booking request:\n- Draft Ref: #${refCode}\n- Visit Type: ${visitTypeText}\n- Name: ${patientName.trim()}\n- Phone: ${fullPhone}\n- Clinic: ${currentClinic.title} (${currentClinic.doctor})\n- Date: ${chosenDateText}\n- Shift: ${shiftText}`;
+        ? `السلام عليكم مستشفى الاستشاريين بالدويم، أرغب في حجز موعد:\n- رقم الطلب المبدئي: #${refCode}\n- نوع الحجز: ${visitTypeText}\n- الاسم: ${trimmedName}\n- الهاتف: ${fullPhone}\n- العيادة: ${currentClinic.title} (${currentClinic.doctor})\n- التاريخ: ${chosenDateText}\n- الفترة: ${shiftText}`
+        : `Hello Consultants Specialist Hospital, booking request:\n- Draft Ref: #${refCode}\n- Visit Type: ${visitTypeText}\n- Name: ${trimmedName}\n- Phone: ${fullPhone}\n- Clinic: ${currentClinic.title} (${currentClinic.doctor})\n- Date: ${chosenDateText}\n- Shift: ${shiftText}`;
 
     const cleanPhone = HOSPITAL_INFO.whatsapp.replace(/\D/g, "");
-    const url = new URL("https://whatsapp.com");
-    url.searchParams.set("phone", cleanPhone);
-    url.searchParams.set("text", message);
-    const whatsappUrl = url.toString();
+    const whatsappUrl = `https://wa.me${cleanPhone}?text=${encodeURIComponent(
+      message
+    )}`;
 
+    setLastMessageText(message);
     setLastWhatsappUrl(whatsappUrl);
     setBookingRef(refCode);
 
-    // تفريغ الحقول بعد الإرسال
     setPatientName("");
     setPatientPhone("");
     setVisitType("new");
@@ -155,7 +201,9 @@ export default function BookingSection({
         <div className="md:col-span-2 bg-(--primary-dark) text-white p-8 flex flex-col justify-between">
           <div>
             <h3 className="text-2xl font-bold mb-3">{t.booking.sideTitle}</h3>
-            <p className="text-white/90 text-sm leading-relaxed">{t.booking.sideDesc}</p>
+            <p className="text-white/90 text-sm leading-relaxed">
+              {t.booking.sideDesc}
+            </p>
           </div>
           <div className="space-y-3 mt-8 text-sm">
             <div className="flex items-center gap-2">
@@ -175,7 +223,11 @@ export default function BookingSection({
           </div>
         </div>
 
-        <form suppressHydrationWarning onSubmit={handleWhatsAppBooking} className="md:col-span-3 p-8 space-y-4">
+        <form
+          suppressHydrationWarning
+          onSubmit={handleWhatsAppBooking}
+          className="md:col-span-3 p-8 space-y-4"
+        >
           {errorMsg && (
             <p className="text-red-600 bg-red-50 border border-red-200 text-xs font-bold p-3 rounded-lg">
               {errorMsg}
@@ -185,32 +237,60 @@ export default function BookingSection({
           {bookingRef && (
             <div className="bg-amber-50 border border-amber-300 text-amber-900 p-3.5 rounded-xl flex items-start gap-2.5 text-xs">
               <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <p className="font-bold text-sm">
-                  {lang === "ar"
-                    ? `رقم الطلب المبدئي: #${bookingRef} (في انتظار الإرسال)`
-                    : `Draft Request: #${bookingRef} (Pending Send)`}
-                </p>
-                <p className="text-amber-800 leading-relaxed">
-                  {lang === "ar"
-                    ? "لا يُعتمد هذا الحجز إلا بعد الضغط على زر (إرسال) داخل تطبيق واتساب."
-                    : "This booking is not confirmed until you send the message in WhatsApp."}
-                </p>
-                {lastWhatsappUrl && (
-                  <a
-                    href={lastWhatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-bold underline text-amber-950 pt-1"
+              <div className="space-y-2 w-full">
+                <div>
+                  <p className="font-bold text-sm">
+                    {lang === "ar"
+                      ? `رقم الطلب المبدئي: #${bookingRef} (في انتظار الإرسال)`
+                      : `Draft Request: #${bookingRef} (Pending Send)`}
+                  </p>
+                  <p className="text-amber-800 leading-relaxed mt-0.5">
+                    {lang === "ar"
+                      ? "لا يُعتمد هذا الحجز إلا بعد الضغط على زر (إرسال) داخل تطبيق واتساب."
+                      : "This booking is not confirmed until you send the message in WhatsApp."}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  {lastWhatsappUrl && (
+                    <a
+                      href={lastWhatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-bold underline text-amber-950"
+                    >
+                      <span>
+                        {lang === "ar"
+                          ? "الانتقال إلى واتساب لإرسال الرسالة"
+                          : "Go to WhatsApp to send"}
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleCopyMessage}
+                    className="inline-flex items-center gap-1 bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 font-semibold px-2.5 py-1 rounded-md transition cursor-pointer"
                   >
-                    <span>{lang === "ar" ? "الانتقال إلى واتساب لإرسال الرسالة" : "Go to WhatsApp to send"}</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{lang === "ar" ? "تم النسخ" : "Copied"}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>
+                          {lang === "ar" ? "نسخ التفاصيل" : "Copy Details"}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           )}
-
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1.5">
               {lang === "ar" ? "نوع الحجز" : "Booking Type"}
@@ -242,19 +322,26 @@ export default function BookingSection({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">{t.booking.nameLabel}</label>
+            <label className="block text-sm font-semibold text-slate-700 mb-1">
+              {t.booking.nameLabel}
+            </label>
             <input
               type="text"
               required
               value={patientName}
-              onChange={(e) => setPatientName(e.target.value)}
+              onChange={(e) => {
+                setPatientName(e.target.value);
+                if (errorMsg) setErrorMsg("");
+              }}
               placeholder={t.booking.namePlaceholder}
-              className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm"
+              className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-(--primary)"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">{t.booking.phoneLabel}</label>
+            <label className="block text-sm font-semibold text-slate-700 mb-1">
+              {t.booking.phoneLabel}
+            </label>
             <div
               dir="ltr"
               className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white focus-within:border-(--primary)"
@@ -265,26 +352,30 @@ export default function BookingSection({
               <input
                 type="tel"
                 required
-                maxLength={10}
+                maxLength={13}
                 value={patientPhone}
-                onChange={(e) => setPatientPhone(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder={t.booking.phonePlaceholder}
                 className={`w-full px-3.5 py-2.5 text-sm focus:outline-none ${
-                  lang === "ar" ? "placeholder:text-right" : "placeholder:text-left"
+                  lang === "ar"
+                    ? "placeholder:text-right"
+                    : "placeholder:text-left"
                 }`}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">{t.booking.deptLabel}</label>
+            <label className="block text-sm font-semibold text-slate-700 mb-1">
+              {t.booking.deptLabel}
+            </label>
             <select
               value={selectedDeptIndex}
               onChange={(e) => {
                 setSelectedDeptIndex(Number(e.target.value));
                 setSelectedDateIndex(0);
               }}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-(--primary)"
             >
               {bookableClinics.map((d, i) => (
                 <option key={i} value={i}>
@@ -294,13 +385,15 @@ export default function BookingSection({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">{t.booking.dateLabel}</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1">
+                {t.booking.dateLabel}
+              </label>
               <select
                 value={safeDateIndex}
                 onChange={(e) => setSelectedDateIndex(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-(--primary)"
               >
                 {availableDates.map((item, index) => (
                   <option key={index} value={index}>
@@ -316,22 +409,35 @@ export default function BookingSection({
               </label>
               <select
                 value={effectiveShift}
-                onChange={(e) => setShift(e.target.value as "morning" | "evening")}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white"
+                onChange={(e) =>
+                  setShift(e.target.value as "morning" | "evening")
+                }
+                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-(--primary)"
               >
-                <option value="morning" disabled={isSelectedDateToday && isMorningPassed}>
+                <option
+                  value="morning"
+                  disabled={isSelectedDateToday && isMorningPassed}
+                >
                   {lang === "ar"
-                    ? `الفترة الصباحية ${isSelectedDateToday && isMorningPassed ? "(انتهت اليوم)" : ""}`
-                    : `Morning Shift ${isSelectedDateToday && isMorningPassed ? "(Passed)" : ""}`}
+                    ? `الفترة الصباحية ${
+                        isSelectedDateToday && isMorningPassed
+                          ? "(انتهت اليوم)"
+                          : ""
+                      }`
+                    : `Morning Shift ${
+                        isSelectedDateToday && isMorningPassed ? "(Passed)" : ""
+                      }`}
                 </option>
-                <option value="evening">{lang === "ar" ? "الفترة المسائية" : "Evening Shift"}</option>
+                <option value="evening">
+                  {lang === "ar" ? "الفترة المسائية" : "Evening Shift"}
+                </option>
               </select>
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full bg-(--secondary) hover:opacity-90 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full bg-(--secondary) hover:opacity-90 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition"
           >
             <Calendar className="w-5 h-5" />
             <span>{t.booking.submitBtn}</span>
