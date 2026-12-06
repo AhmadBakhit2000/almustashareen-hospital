@@ -1,10 +1,8 @@
 export const HOSPITAL_INFO = {
-  whatsapp: "249969639829",
+  whatsapp: "249900122100",
   emergencyPhone: "0900122100",
   secondaryPhone: "0908990686",
 };
-
-// 249900122100
 
 export const content = {
   ar: {
@@ -20,15 +18,15 @@ export const content = {
     hero: {
       badge: "نحن بعون الله نرعاكم • نبض المستقبل",
       title: "رعاية طبية تخصصية متكاملة في قلب مدينة الدويم",
-      desc: "نخبة من كبار الاستشاريين، غرف عمليات مجهزة، عناية وسيطة (HDU)، معمل متكامل، وغرف تنويم VIP لتوفير أفضل رعاية صحية لك ولأسرتك.",
+      desc: "نخبة من كبار الاستشاريين، غرف عمليات مجهزة، عناية وسيطة (HDU) للكبار وحديثي الولادة، معمل متكامل وأشعة مقطعية، وغرف تنويم VIP وعنابر بأسعار مناسبة.",
       ctaPrimary: "احجز موعدك الآن",
       ctaSecondary: "العيادات والاستشاريون",
     },
     features: [
-      { title: "طوارئ 24/7", sub: "استقبال إسعافي دائم" },
-      { title: "نخبة استشاريين", sub: "في مختلف التخصصات" },
-      { title: "معمل وأشعة", sub: "فحوصات وموجات صوتية" },
-      { title: "عناية HDU و VIP", sub: "غرف تنويم وعناية فندقية" },
+      { title: "طوارئ وصيدلية 24/7", sub: "استقبال إسعافي وصيدلية دائمة" },
+      { title: "نخبة استشاريين", sub: "في مختلف التخصصات الطبية" },
+      { title: "معمل وأشعة مقطعية", sub: "فحوصات هرمونات وتزريع وموجات" },
+      { title: "عناية HDU و VIP", sub: "للكبار وحديثي الولادة وعنابر" },
     ],
     departmentsSection: {
       title: "العيادات التخصصية والاستشاريون",
@@ -75,10 +73,18 @@ export const content = {
           scheduleText: "الأحد، الاثنين، الأربعاء، الخميس",
         },
         {
+          title: "جراحة العظام والكسور",
+          doctor: "استشاري جراحة العظام",
+          role: "عيادة العظام والكسور",
+          desc: "تشخيص وعلاج الكسور، آلام المفاصل والعمود الفقري، والإصابات الرياضية.",
+          workDays: Array.of(0, 1, 2, 3, 4, 6),
+          scheduleText: "يومياً (عدا الجمعة)",
+        },
+        {
           title: "الطوارئ والمعمل والعناية الوسيطة",
-          doctor: "كادر طبي متكامل 24 ساعة",
+          doctor: "كادر طبي مناوب 24 ساعة",
           role: "خدمات مساندة وتشخيصية",
-          desc: "عناية وسيطة (HDU)، معمل تحاليل شامل، أشعة، وصيدلية داخلية.",
+          desc: "عناية وسيطة (HDU) للكبار وحديثي الولادة، معمل متكامل (هرمونات وتزريع)، أشعة مقطعية وموجات صوتية، وصيدلية 24 ساعة.",
           workDays: Array.of(0, 1, 2, 3, 4, 5, 6),
           scheduleText: "24 ساعة طوال الأسبوع",
         },
@@ -87,7 +93,7 @@ export const content = {
     booking: {
       sideTitle: "احجز موعدك مسبقاً",
       sideDesc:
-        "اختر العيادة واليوم المناسب وسيتم إرسال بياناتك مباشرة لموظف الاستقبال لتأكيد الحجز وتقليل الانتظار.",
+        "اختر العيادة واليوم المناسب وسيتم توجيهك مباشرة لموظف الاستقبال عبر واتساب لتأكيد الحجز وتقليل الانتظار.",
       location: "ولاية النيل الأبيض - مدينة الدويم",
       motto: "نحن بعون الله نرعاكم",
       nameLabel: "اسم المريض",
@@ -96,7 +102,7 @@ export const content = {
       phonePlaceholder: "أدخل رقمك (مثال: 0912345678)",
       deptLabel: "العيادة / التخصص",
       dateLabel: "اليوم والتاريخ",
-      submitBtn: "إرسال الحجز عبر واتساب",
+      submitBtn: "متابعة الحجز عبر واتساب",
     },
     footer: "مستشفى الاستشاريين التخصصي - الدويم. جميع الحقوق محفوظة.",
     mobileBar: { emergency: "اتصال طوارئ", book: "حجز موعد" },
@@ -114,15 +120,15 @@ export const content = {
     hero: {
       badge: "With God's Help We Care For You • Pulse of the Future",
       title: "Comprehensive Specialized Medical Care in Al-Dueim",
-      desc: "Top senior consultants, equipped operating theaters, High Dependency Unit (HDU), integrated laboratory, and VIP inpatient rooms.",
+      desc: "Top senior consultants, equipped operating theaters, Adult & Neonatal High Dependency Unit (HDU), integrated lab & CT scan, and VIP rooms & general wards at affordable rates.",
       ctaPrimary: "Book Appointment",
       ctaSecondary: "Clinics & Consultants",
     },
     features: [
-      { title: "24/7 Emergency", sub: "Round-the-clock care" },
+      { title: "24/7 Emergency & Pharmacy", sub: "Round-the-clock care & meds" },
       { title: "Senior Consultants", sub: "Across major specialties" },
-      { title: "Lab & Radiology", sub: "Diagnostics & Ultrasound" },
-      { title: "HDU & VIP Rooms", sub: "Comfortable inpatient care" },
+      { title: "Lab & CT Scan", sub: "Hormones, cultures & ultrasound" },
+      { title: "Adult/Neonatal HDU", sub: "VIP rooms & general wards" },
     ],
     departmentsSection: {
       title: "Specialized Clinics & Consultants",
@@ -169,10 +175,18 @@ export const content = {
           scheduleText: "Sun, Mon, Wed, Thu",
         },
         {
+          title: "Orthopedics & Trauma",
+          doctor: "Orthopedic Consultant",
+          role: "Bone & Joint Clinic",
+          desc: "Diagnosis and treatment of fractures, joint pain, spine, and sports injuries.",
+          workDays: Array.of(0, 1, 2, 3, 4, 6),
+          scheduleText: "Daily (Except Friday)",
+        },
+        {
           title: "Emergency, Lab & HDU",
-          doctor: "24/7 Medical Team",
+          doctor: "24/7 On-Duty Medical Team",
           role: "Diagnostic & Critical Care",
-          desc: "High Dependency Unit (HDU), full laboratory, radiology, and pharmacy.",
+          desc: "Adult & Neonatal HDU, full lab (hormones & cultures), CT scan, ultrasound, and 24/7 pharmacy.",
           workDays: Array.of(0, 1, 2, 3, 4, 5, 6),
           scheduleText: "24/7 All Week",
         },
@@ -181,7 +195,7 @@ export const content = {
     booking: {
       sideTitle: "Book Your Appointment",
       sideDesc:
-        "Select your desired clinic and date to confirm your visit directly via WhatsApp.",
+        "Select your desired clinic and date to connect directly with reception via WhatsApp and minimize waiting time.",
       location: "White Nile State - Al-Dueim City",
       motto: "With God's Help We Care For You",
       nameLabel: "Patient Full Name",
@@ -190,7 +204,7 @@ export const content = {
       phonePlaceholder: "Enter your number (e.g. 0912345678)",
       deptLabel: "Clinic / Specialty",
       dateLabel: "Day & Date",
-      submitBtn: "Send Booking via WhatsApp",
+      submitBtn: "Continue Booking via WhatsApp",
     },
     footer: "Consultants Specialist Hospital - Al-Dueim. All rights reserved.",
     mobileBar: { emergency: "Emergency Call", book: "Book Now" },
