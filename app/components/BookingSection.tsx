@@ -177,10 +177,10 @@ export default function BookingSection({
         ? "New Visit"
         : "Follow-up";
 
-    const message =
+        const message =
       lang === "ar"
-        ? `السلام عليكم مستشفى الاستشاريين بالدويم، أرغب في حجز موعد:\n- رقم الطلب المبدئي: #${refCode}\n- نوع الحجز: ${visitTypeText}\n- الاسم: ${trimmedName}\n- الهاتف: ${fullPhone}\n- العيادة: ${currentClinic.title} (${currentClinic.doctor})\n- التاريخ: ${chosenDateText}\n- الفترة: ${shiftText}`
-        : `Hello Consultants Specialist Hospital, booking request:\n- Draft Ref: #${refCode}\n- Visit Type: ${visitTypeText}\n- Name: ${trimmedName}\n- Phone: ${fullPhone}\n- Clinic: ${currentClinic.title} (${currentClinic.doctor})\n- Date: ${chosenDateText}\n- Shift: ${shiftText}`;
+        ? `🏥 *مستشفى الاستشاريين التخصصي - الدويم*\n*طلب حجز موعد عيادة*\n────────────────────\n🔢 *رقم الطلب:* #${refCode}\n📋 *نوع الزيارة:* ${visitTypeText}\n👤 *اسم المريض:* ${trimmedName}\n📱 *رقم الهاتف:* ${fullPhone}\n🩺 *العيادة:* ${currentClinic.title}\n👨‍⚕️ *الاستشاري:* ${currentClinic.doctor}\n📅 *اليوم والتاريخ:* ${chosenDateText}\n⏰ *الفترة:* ${shiftText}\n────────────────────\nيرجى تأكيد الموعد، وشكراً لتعاونكم.`
+        : `🏥 *Consultants Specialist Hospital - Al-Dueim*\n*Clinic Appointment Request*\n────────────────────\n🔢 *Ref ID:* #${refCode}\n📋 *Visit Type:* ${visitTypeText}\n👤 *Patient Name:* ${trimmedName}\n📱 *Phone:* ${fullPhone}\n🩺 *Clinic:* ${currentClinic.title}\n👨‍⚕️ *Consultant:* ${currentClinic.doctor}\n📅 *Date:* ${chosenDateText}\n⏰ *Shift:* ${shiftText}\n────────────────────\nPlease confirm my appointment. Thank you.`;
 
     const cleanPhone = HOSPITAL_INFO.whatsapp.replace(/\D/g, "");
     const encodedMsg = encodeURIComponent(message);
