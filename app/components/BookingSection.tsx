@@ -341,7 +341,7 @@ export default function BookingSection({
                 if (errorMsg) setErrorMsg("");
               }}
               placeholder={t.booking.namePlaceholder}
-              className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-(--primary)"
+              className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-base md:text-sm focus:outline-none focus:border-(--primary)"
             />
           </div>
 
@@ -363,7 +363,7 @@ export default function BookingSection({
                 value={patientPhone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder={t.booking.phonePlaceholder}
-                className={`w-full px-3.5 py-2.5 text-sm focus:outline-none ${
+                className={`w-full px-3.5 py-2.5 text-base md:text-sm focus:outline-none ${
                   lang === "ar"
                     ? "placeholder:text-right"
                     : "placeholder:text-left"
@@ -382,7 +382,7 @@ export default function BookingSection({
                 setSelectedDeptIndex(Number(e.target.value));
                 setSelectedDateIndex(0);
               }}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-(--primary)"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base md:text-sm bg-white focus:outline-none focus:border-(--primary)"
             >
               {bookableClinics.map((d, i) => (
                 <option key={i} value={i}>
@@ -400,7 +400,7 @@ export default function BookingSection({
               <select
                 value={safeDateIndex}
                 onChange={(e) => setSelectedDateIndex(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-(--primary)"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base md:text-sm bg-white focus:outline-none focus:border-(--primary)"
               >
                 {availableDates.map((item, index) => (
                   <option key={index} value={index}>
@@ -419,7 +419,7 @@ export default function BookingSection({
                 onChange={(e) =>
                   setShift(e.target.value as "morning" | "evening")
                 }
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-(--primary)"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base md:text-sm bg-white focus:outline-none focus:border-(--primary)"
               >
                 <option
                   value="morning"
