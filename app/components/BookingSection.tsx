@@ -160,14 +160,15 @@ export default function BookingSection({
       10 + Math.random() * 90
     )}`;
     const chosenDateText = availableDates[safeDateIndex]?.label || "";
-    const shiftText =
+        const shiftText =
       lang === "ar"
         ? effectiveShift === "morning"
-          ? "الفترة الصباحية"
-          : "الفترة المسائية"
+          ? "الفترة الصباحية (9:00 ص - 1:00 م)"
+          : "الفترة المسائية (4:00 م - 8:00 م)"
         : effectiveShift === "morning"
-        ? "Morning Shift"
-        : "Evening Shift";
+        ? "Morning Shift (9:00 AM - 1:00 PM)"
+        : "Evening Shift (4:00 PM - 8:00 PM)";
+
     const visitTypeText =
       lang === "ar"
         ? visitType === "new"
