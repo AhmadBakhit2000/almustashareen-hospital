@@ -183,7 +183,7 @@ export default function BookingSection({
         : `Hello Consultants Specialist Hospital, booking request:\n- Draft Ref: #${refCode}\n- Visit Type: ${visitTypeText}\n- Name: ${trimmedName}\n- Phone: ${fullPhone}\n- Clinic: ${currentClinic.title} (${currentClinic.doctor})\n- Date: ${chosenDateText}\n- Shift: ${shiftText}`;
 
     const cleanPhone = HOSPITAL_INFO.whatsapp.replace(/\D/g, "");
-    const whatsappUrl = `https://wa.me${cleanPhone}?text=${encodeURIComponent(
+        const whatsappUrl = `https://whatsapp.com${cleanPhone}&text=${encodeURIComponent(
       message
     )}`;
 
