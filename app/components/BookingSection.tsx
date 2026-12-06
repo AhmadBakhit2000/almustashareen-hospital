@@ -183,9 +183,14 @@ export default function BookingSection({
         : `Hello Consultants Specialist Hospital, booking request:\n- Draft Ref: #${refCode}\n- Visit Type: ${visitTypeText}\n- Name: ${trimmedName}\n- Phone: ${fullPhone}\n- Clinic: ${currentClinic.title} (${currentClinic.doctor})\n- Date: ${chosenDateText}\n- Shift: ${shiftText}`;
 
     const cleanPhone = HOSPITAL_INFO.whatsapp.replace(/\D/g, "");
-        const whatsappUrl = `https://whatsapp.com${cleanPhone}&text=${encodeURIComponent(
-      message
-    )}`;
+    const encodedMsg = encodeURIComponent(message);
+    const isMobile =
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    const whatsappUrl = isMobile
+      ? `whatsapp://send?phone=${cleanPhone}&text=${encodedMsg}`
+      : `https://whatsapp.com{cleanPhone}&text=${encodedMsg}`;
 
     setLastMessageText(message);
     setLastWhatsappUrl(whatsappUrl);
@@ -195,7 +200,7 @@ export default function BookingSection({
     setPatientPhone("");
     setVisitType("new");
 
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    window.location.href = whatsappUrl;
   };
   return (
     <section id="booking" className="bg-slate-100 py-16 px-4">
