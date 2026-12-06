@@ -422,23 +422,26 @@ export default function BookingSection({
                 }
                 className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base md:text-sm bg-white focus:outline-none focus:border-(--primary)"
               >
-                <option
+                                <option
                   value="morning"
                   disabled={isSelectedDateToday && isMorningPassed}
                 >
                   {lang === "ar"
-                    ? `الفترة الصباحية ${
+                    ? `الفترة الصباحية (9:00 ص - 1:00 م) ${
                         isSelectedDateToday && isMorningPassed
-                          ? "(انتهت اليوم)"
+                          ? "- انتهت اليوم"
                           : ""
                       }`
-                    : `Morning Shift ${
-                        isSelectedDateToday && isMorningPassed ? "(Passed)" : ""
+                    : `Morning Shift (9:00 AM - 1:00 PM) ${
+                        isSelectedDateToday && isMorningPassed ? "- Passed" : ""
                       }`}
                 </option>
                 <option value="evening">
-                  {lang === "ar" ? "الفترة المسائية" : "Evening Shift"}
+                  {lang === "ar"
+                    ? "الفترة المسائية (4:00 م - 8:00 م)"
+                    : "Evening Shift (4:00 PM - 8:00 PM)"}
                 </option>
+
               </select>
             </div>
           </div>
