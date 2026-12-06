@@ -1,8 +1,10 @@
 export const HOSPITAL_INFO = {
-  whatsapp: "249900122100",
+  whatsapp: "249969639829",
   emergencyPhone: "0900122100",
   secondaryPhone: "0908990686",
 };
+
+// 249900122100
 
 export const content = {
   ar: {

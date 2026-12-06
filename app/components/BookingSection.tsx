@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import {
   MapPin,
   Phone,
@@ -48,59 +48,62 @@ export default function BookingSection({
   const [lastWhatsappUrl, setLastWhatsappUrl] = useState("");
   const [lastMessageText, setLastMessageText] = useState("");
   const [copied, setCopied] = useState(false);
+  const [availableDates, setAvailableDates] = useState<
+    { label: string; isToday: boolean }[]
+  >([]);
+  const [isMorningPassed, setIsMorningPassed] = useState(false);
 
   const currentClinic =
     bookableClinics[selectedDeptIndex] || bookableClinics[0];
 
-  const { availableDates, isMorningPassed } = useMemo(() => {
-    const sudanNow = getSudanNow();
-    const currentHour = sudanNow.getHours();
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const sudanNow = getSudanNow();
+      const currentHour = sudanNow.getHours();
 
-    const morningOver = currentHour >= 13;
-    const eveningOver = currentHour >= 20;
+      const morningOver = currentHour >= 13;
+      const eveningOver = currentHour >= 20;
 
-    const allowedDays: number[] = currentClinic.workDays || [];
-    const generated: { label: string; isToday: boolean }[] = [];
-    const startOffset = eveningOver ? 1 : 0;
+      const allowedDays: number[] = currentClinic.workDays || [];
+      const generated: { label: string; isToday: boolean }[] = [];
+      const startOffset = eveningOver ? 1 : 0;
 
-    for (
-      let offset = startOffset;
-      offset < 14 && generated.length < 5;
-      offset++
-    ) {
-      const d = new Date(sudanNow);
-      d.setDate(d.getDate() + offset);
-      if (allowedDays.includes(d.getDay())) {
-        const isToday = offset === 0;
-        const formatted = d.toLocaleDateString(
-          lang === "ar" ? "ar-EG" : "en-US",
-          {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
+      for (
+        let offset = startOffset;
+        offset < 14 && generated.length < 5;
+        offset++
+      ) {
+        const d = new Date(sudanNow);
+        d.setDate(d.getDate() + offset);
+        if (allowedDays.includes(d.getDay())) {
+          const isToday = offset === 0;
+          const formatted = d.toLocaleDateString(
+            lang === "ar" ? "ar-EG" : "en-US",
+            {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            }
+          );
+
+          let label = formatted;
+          if (isToday) {
+            label =
+              lang === "ar" ? `اليوم (${formatted})` : `Today (${formatted})`;
+          } else if (offset === 1) {
+            label =
+              lang === "ar" ? `غداً (${formatted})` : `Tomorrow (${formatted})`;
           }
-        );
 
-        let label = formatted;
-        if (isToday) {
-          label =
-            lang === "ar" ? `اليوم (${formatted})` : `Today (${formatted})`;
-        } else if (offset === 1) {
-          label =
-            lang === "ar" ? `غداً (${formatted})` : `Tomorrow (${formatted})`;
+          generated.push({ label, isToday });
         }
-
-        generated.push({
-          label,
-          isToday,
-        });
       }
-    }
 
-    return {
-      availableDates: generated,
-      isMorningPassed: morningOver,
-    };
+      setAvailableDates(generated);
+      setIsMorningPassed(morningOver);
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [lang, currentClinic.workDays]);
 
   const safeDateIndex =
@@ -108,7 +111,6 @@ export default function BookingSection({
   const isSelectedDateToday = availableDates[safeDateIndex]?.isToday ?? false;
   const effectiveShift =
     isSelectedDateToday && isMorningPassed ? "evening" : shift;
-
   const handlePhoneChange = (rawVal: string) => {
     let digits = rawVal.replace(/\D/g, "");
     if (digits.startsWith("249")) {

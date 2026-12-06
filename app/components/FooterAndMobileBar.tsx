@@ -1,4 +1,11 @@
-import { Phone, Calendar, MapPin, MessageCircle } from "lucide-react";
+import {
+  Phone,
+  Calendar,
+  MapPin,
+  MessageCircle,
+  HeartPulse,
+  Clock,
+} from "lucide-react";
 import { content, HOSPITAL_INFO } from "../data";
 
 type Lang = "ar" | "en";
@@ -20,78 +27,129 @@ export default function FooterAndMobileBar({
     <>
       <footer
         id="contact"
-        className="bg-(--primary-dark) text-white/90 py-12 px-4 text-sm mt-auto"
+        className="bg-(--primary-dark) text-white/90 pt-14 pb-8 px-4 text-sm mt-auto"
       >
         <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8 pb-8 border-b border-white/15 text-start">
-            <div>
-              <h4 className="font-bold text-white text-base mb-2">
-                {t.hospitalName}
-              </h4>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/15 text-start">
+            {/* العمود الأول: عن المستشفى والموقع */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5 text-white">
+                <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                  <HeartPulse className="w-5 h-5 text-sky-300" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-base leading-tight">
+                    {t.hospitalName}
+                  </h4>
+                  <span className="text-xs text-sky-200">{t.subTitle}</span>
+                </div>
+              </div>
+
               <p className="text-white/75 text-xs leading-relaxed">
                 {t.hero.desc}
               </p>
-            </div>
 
-            <div className="space-y-2.5">
-              <h4 className="font-bold text-white text-base mb-2">
-                {t.nav.contact}
-              </h4>
-              <a
-                href={`tel:${HOSPITAL_INFO.emergencyPhone}`}
-                className="flex items-center gap-2 hover:text-white transition"
-              >
-                <Phone className="w-4 h-4 text-red-400 shrink-0" />
-                <span>
-                  {lang === "ar" ? "طوارئ 24 ساعة: " : "24/7 Emergency: "}
-                  <strong dir="ltr">{HOSPITAL_INFO.emergencyPhone}</strong>
-                </span>
-              </a>
-
-              <a
-                href={`tel:${HOSPITAL_INFO.secondaryPhone}`}
-                className="flex items-center gap-2 hover:text-white transition"
-              >
-                <Phone className="w-4 h-4 text-sky-300 shrink-0" />
-                <span>
-                  {lang === "ar" ? "الاستقبال: " : "Reception: "}
-                  <strong dir="ltr">{HOSPITAL_INFO.secondaryPhone}</strong>
-                </span>
-              </a>
-
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:text-white transition"
-              >
-                <MessageCircle className="w-4 h-4 text-(--secondary) shrink-0" />
-                <span>
-                  {lang === "ar"
-                    ? "تواصل مباشر عبر واتساب"
-                    : "Direct WhatsApp Chat"}
-                </span>
-              </a>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="font-bold text-white text-base mb-2">
-                {lang === "ar" ? "الموقع" : "Location"}
-              </h4>
-              <div className="flex items-start gap-2 text-white/80">
-                <MapPin className="w-4 h-4 text-sky-300 shrink-0 mt-0.5" />
+              <div className="flex items-center gap-2 text-xs text-sky-200 pt-1">
+                <MapPin className="w-4 h-4 shrink-0" />
                 <span>{t.booking.location}</span>
               </div>
-              <p className="text-xs text-white/70">{t.booking.motto}</p>
+            </div>
+
+            {/* العمود الثاني: روابط سريعة وساعات العمل */}
+            <div className="space-y-3">
+              <h4 className="font-bold text-white text-base">
+                {lang === "ar" ? "روابط سريعة" : "Quick Links"}
+              </h4>
+
+              <ul className="space-y-2.5 text-xs text-white/80">
+                <li>
+                  <a
+                    href="#departments"
+                    className="hover:text-white hover:underline transition"
+                  >
+                    {t.nav.departments}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#booking"
+                    className="hover:text-white hover:underline transition"
+                  >
+                    {t.nav.booking}
+                  </a>
+                </li>
+                <li className="flex items-center gap-2 text-sky-200 pt-2">
+                  <Clock className="w-4 h-4 shrink-0" />
+                  <span>
+                    {lang === "ar"
+                      ? "الطوارئ والمعمل: 24 ساعة طوال الأسبوع"
+                      : "Emergency & Lab: Open 24/7"}
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            {/* العمود الثالث: أرقام التواصل وواتساب */}
+            <div className="space-y-3">
+              <h4 className="font-bold text-white text-base">
+                {t.nav.contact}
+              </h4>
+
+              <div className="space-y-2.5 text-xs">
+                <a
+                  href={`tel:${HOSPITAL_INFO.emergencyPhone}`}
+                  className="flex items-center justify-between bg-white/10 hover:bg-white/15 px-3.5 py-2.5 rounded-lg transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>
+                      {lang === "ar" ? "طوارئ 24 ساعة" : "24/7 Emergency"}
+                    </span>
+                  </span>
+                  <strong dir="ltr" className="text-white">
+                    {HOSPITAL_INFO.emergencyPhone}
+                  </strong>
+                </a>
+
+                <a
+                  href={`tel:${HOSPITAL_INFO.secondaryPhone}`}
+                  className="flex items-center justify-between bg-white/10 hover:bg-white/15 px-3.5 py-2.5 rounded-lg transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-sky-300 shrink-0" />
+                    <span>{lang === "ar" ? "الاستقبال" : "Reception"}</span>
+                  </span>
+                  <strong dir="ltr" className="text-white">
+                    {HOSPITAL_INFO.secondaryPhone}
+                  </strong>
+                </a>
+
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 bg-(--secondary) hover:opacity-90 text-white font-bold px-3.5 py-2.5 rounded-lg transition mt-1"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>
+                    {lang === "ar"
+                      ? "مراسلة الاستقبال عبر واتساب"
+                      : "Chat via WhatsApp"}
+                  </span>
+                </a>
+              </div>
             </div>
           </div>
 
-          <p className="text-center text-white/70 text-xs pt-6">
-            © 2026 {t.footer}
-          </p>
+          {/* شريط حقوق النشر */}
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/70">
+            <p>© 2026 {t.footer}</p>
+            <p className="text-sky-200/80">{t.booking.motto}</p>
+          </div>
         </div>
       </footer>
 
+      {/* شريط الإجراءات السريعة للهواتف */}
       <div className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-2.5 grid grid-cols-2 gap-2 z-50">
         <a
           href={`tel:${HOSPITAL_INFO.emergencyPhone}`}

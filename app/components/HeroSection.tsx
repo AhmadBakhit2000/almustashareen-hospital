@@ -74,21 +74,23 @@ export default function HeroSection({ t }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* شريط المميزات */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14">
+                {/* شريط المميزات */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
           {t.features.map((feat, idx) => (
             <div
               key={idx}
-              className="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs hover:border-sky-200 transition"
+              className="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-3 shadow-xs hover:border-sky-300 transition"
             >
-              <div className="w-11 h-11 rounded-xl bg-sky-50 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-sky-50 flex items-center justify-center shrink-0">
                 {featureIcons[idx]}
               </div>
-              <div>
-                <h2 className="font-bold text-slate-900 text-sm">
+              <div className="min-w-0">
+                <h2 className="font-bold text-slate-900 text-sm truncate">
                   {feat.title}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">{feat.sub}</p>
+                <p className="text-xs text-slate-500 mt-0.5 truncate">
+                  {feat.sub}
+                </p>
               </div>
             </div>
           ))}
