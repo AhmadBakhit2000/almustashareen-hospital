@@ -10,7 +10,7 @@ export const content = {
   ar: {
     dir: "rtl",
     hospitalName: "مستشفى الاستشاريين التخصصي",
-    subTitle: "الدويم • نبض المستقبل",
+    subTitle: "الدويم • رعاية متخصصة • اهتمام مستمر • صحة أفضل",
     nav: {
       departments: "العيادات والأطباء",
       booking: "حجز موعد",
@@ -18,7 +18,7 @@ export const content = {
       emergency: "طوارئ 24 ساعة",
     },
     hero: {
-      badge: "نحن بعون الله نرعاكم • نبض المستقبل",
+      badge: "رعاية متخصصة • اهتمام مستمر • صحة أفضل",
       title: "رعاية طبية تخصصية متكاملة في قلب مدينة الدويم",
       desc: "نخبة من كبار الاستشاريين، غرف عمليات مجهزة، عناية وسيطة (HDU) للكبار وحديثي الولادة، معمل متكامل وأشعة مقطعية، وغرف تنويم VIP وعنابر بأسعار مناسبة.",
       ctaPrimary: "احجز موعدك الآن",
@@ -97,7 +97,7 @@ export const content = {
       sideDesc:
         "اختر العيادة واليوم المناسب وسيتم توجيهك مباشرة لموظف الاستقبال عبر واتساب لتأكيد الحجز وتقليل الانتظار.",
       location: "ولاية النيل الأبيض - مدينة الدويم",
-      motto: "نحن بعون الله نرعاكم",
+      motto: "رعاية متخصصة • اهتمام مستمر • صحة أفضل",
       nameLabel: "اسم المريض",
       namePlaceholder: "أدخل اسم المريض ثلاثياً",
       phoneLabel: "رقم الهاتف",
@@ -112,7 +112,7 @@ export const content = {
   en: {
     dir: "ltr",
     hospitalName: "Consultants Specialist Hospital",
-    subTitle: "Al-Dueim • Pulse of the Future",
+    subTitle: "Al-Dueim • Specialized Care • Continuous Attention • Better Health",
     nav: {
       departments: "Clinics & Doctors",
       booking: "Book Now",
@@ -120,7 +120,7 @@ export const content = {
       emergency: "24/7 Emergency",
     },
     hero: {
-      badge: "With God's Help We Care For You • Pulse of the Future",
+      badge: "Specialized Care • Continuous Attention • Better Health",
       title: "Comprehensive Specialized Medical Care in Al-Dueim",
       desc: "Top senior consultants, equipped operating theaters, Adult & Neonatal High Dependency Unit (HDU), integrated lab & CT scan, and VIP rooms & general wards at affordable rates.",
       ctaPrimary: "Book Appointment",
@@ -199,11 +199,11 @@ export const content = {
       sideDesc:
         "Select your desired clinic and date to connect directly with reception via WhatsApp and minimize waiting time.",
       location: "White Nile State - Al-Dueim City",
-      motto: "With God's Help We Care For You",
+      motto: "Specialized Care • Continuous Attention • Better Health",
       nameLabel: "Patient Full Name",
       namePlaceholder: "Enter patient full name (3 parts)",
       phoneLabel: "Phone Number",
-      phonePlaceholder: "Enter your number (e.g. 0912345678)",
+      phonePlaceholder: "Enter phone number (e.g., 0912345678)",
       deptLabel: "Clinic / Specialty",
       dateLabel: "Day & Date",
       submitBtn: "Continue Booking via WhatsApp",
