@@ -15,7 +15,14 @@ export default function Header({ t, lang, onToggleLang }: HeaderProps) {
   return (
     <header className="bg-white shadow-sm sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity"
+        >
           <Image
             src="/logo.png"
             alt="Logo"
@@ -30,7 +37,7 @@ export default function Header({ t, lang, onToggleLang }: HeaderProps) {
             </h1>
             <p className="text-xs text-slate-500">{t.subTitle}</p>
           </div>
-        </div>
+        </a>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
           <a href="#departments" className="hover:text-(--primary) transition">
