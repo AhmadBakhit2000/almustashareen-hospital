@@ -21,7 +21,7 @@ export default function FooterAndMobileBar({
   lang,
 }: FooterAndMobileBarProps) {
   const cleanWhatsapp = HOSPITAL_INFO.whatsapp.replace(/\D/g, "");
-  const whatsappUrl = `https://wa.me${cleanWhatsapp}`;
+  const whatsappUrl = `https://wa.me/${cleanWhatsapp}`;
 
 
 
